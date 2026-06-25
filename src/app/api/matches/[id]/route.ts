@@ -70,8 +70,17 @@ export async function DELETE(
   if (!isValidId(id)) return fail("Invalid match id.", 400);
 
   await dbConnect();
-  const match = await Match.findByIdAndDelete(id);
-  if (!match) return fail("Match not found.", 404);
 
+  const existing = await Match.findById(id);
+  if (!existing) return fail("Match not found.", 404);
+
+  if (existing.isResultPublished) {
+    return fail(
+      "This match's result has already been published and predictions have been scored from it. Deleting it would leave the leaderboard out of sync, so it can't be removed. You can still edit its team names or details, just not delete it.",
+      409
+    );
+  }
+
+  await Match.findByIdAndDelete(id);
   return ok({ message: "Match deleted." });
 }
