@@ -2,10 +2,15 @@ import { NextRequest } from "next/server";
 import { dbConnect } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import { registerSchema } from "@/lib/validation";
-import { hashPassword, generateSecureToken } from "@/lib/crypto-utils";
-import { sendVerificationEmail } from "@/lib/mailer";
+import { hashPassword } from "@/lib/crypto-utils";
 import { ok, fail } from "@/lib/api-response";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
+
+// NOTE: Email verification is currently disabled — accounts are marked
+// verified immediately on registration so users can log in right away
+// without needing SMTP configured. To re-enable verification, restore
+// generateSecureToken + sendVerificationEmail and set isVerified: false
+// below (see git history / README for the original flow).
 
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req.headers);
@@ -41,8 +46,6 @@ export async function POST(req: NextRequest) {
   }
 
   const hashedPassword = await hashPassword(password);
-  const { raw, hash } = generateSecureToken();
-  const expires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24h
 
   const user = await User.create({
     fullName,
@@ -50,22 +53,12 @@ export async function POST(req: NextRequest) {
     email,
     password: hashedPassword,
     role: "user",
-    isVerified: false,
-    emailVerificationTokenHash: hash,
-    emailVerificationExpires: expires,
+    isVerified: true, // email verification disabled — see note above
   });
-
-  // Don't let a slow/broken email provider fail the whole registration.
-  try {
-    await sendVerificationEmail(email, raw);
-  } catch (err) {
-    console.error("Failed to send verification email:", err);
-  }
 
   return ok(
     {
-      message:
-        "Account created. Please check your email to verify your account.",
+      message: "Account created. You can now log in.",
       userId: user._id,
     },
     201
