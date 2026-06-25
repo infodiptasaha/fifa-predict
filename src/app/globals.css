@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+:root {
+  /* Match Day Ledger palette */
+  --pitch: #0b3d2e;
+  --pitch-deep: #07271d;
+  --chalk: #f5f3ec;
+  --chalk-dim: #e7e3d6;
+  --amber: #e8a33d;
+  --amber-deep: #c97f1f;
+  --turf-line: #8a9b8e;
+  --alert: #c24a3c;
+
+  --background: var(--chalk);
+  --foreground: var(--pitch-deep);
+  --card: #ffffff;
+  --border: #d8d3c2;
+}
+
+.dark {
+  --background: var(--pitch-deep);
+  --foreground: var(--chalk);
+  --card: #103527;
+  --border: #1e4a39;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-pitch: var(--pitch);
+  --color-pitch-deep: var(--pitch-deep);
+  --color-chalk: var(--chalk);
+  --color-chalk-dim: var(--chalk-dim);
+  --color-amber: var(--amber);
+  --color-amber-deep: var(--amber-deep);
+  --color-turf-line: var(--turf-line);
+  --color-alert: var(--alert);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+}
+
+/* Pitch halfway-line divider: the page's recurring structural motif */
+.pitch-rule {
+  position: relative;
+  height: 1px;
+  background: var(--border);
+}
+.pitch-rule::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  border: 1px solid var(--turf-line);
+  transform: translate(-50%, -50%);
+  background: var(--background);
+}
+
+/* Scoreboard digit box used for scores/points */
+.scoreboard-digit {
+  font-family: var(--font-display), system-ui, sans-serif;
+  background: var(--pitch-deep);
+  color: var(--amber);
+  border-radius: 0.375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
